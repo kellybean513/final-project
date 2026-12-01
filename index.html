@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!--
+  Candied Images — index.html
+  The page structure. Three "screens" live in this one file; main.js shows one at a time:
+    1. #screen-pick  choose a fruit (or upload your own image) and how many pieces
+    2. #screen-crop  optional lasso crop of an uploaded image
+    3. #screen-dip   drag the skewer into the syrup, eat it, download it
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Starts in light mode; the toggle button switches to dark (CSS sets color-scheme for each theme) -->
+  <meta name="color-scheme" content="light">
+  <title>Candied Images</title>
+  <link rel="icon" href="./assets/img/strawberry.webp">
+  <!-- Fonts: Cherry Bomb One (title) and Concert One (everything else) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Concert+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+<!-- Lets keyboard users jump past the toggle button straight to the content -->
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Looping tanghulu background. Purely decorative; main.js fills it with images -->
+<div id="bg" aria-hidden="true"></div>
+
+<!-- Light/dark toggle. main.js changes its label to say what it will switch TO -->
+<button id="theme" class="pill" type="button">Dark mode</button>
+
+<main id="main" tabindex="-1">
+
+  <!-- ============ PAGE 1: choose image + number of pieces ============ -->
+  <section id="screen-pick" class="screen" aria-labelledby="t1">
+    <h1 id="t1" class="title" tabindex="-1">Candied Images</h1>
+    <div class="pick-layout">
+
+      <!-- Live preview of the skewer (drawn onto this canvas by main.js) -->
+      <div class="preview">
+        <canvas id="preview" width="440" height="960" role="img" aria-label="Skewer preview"></canvas>
+      </div>
+
+      <!-- White control card -->
+      <div class="panel">
+        <!-- Fruit choices. aria-pressed marks the selected one. Images are decorative (alt=""),
+             the button's aria-label is what screen readers announce. -->
+        <div class="pieces" role="group" aria-label="Choose a fruit or your own image">
+          <button type="button" data-piece="strawberry" aria-label="Strawberry" aria-pressed="false"><img src="./assets/img/strawberry.webp" alt=""></button>
+          <button type="button" data-piece="kiwi" aria-label="Kiwi" aria-pressed="false"><img src="./assets/img/kiwi.webp" alt=""></button>
+          <button type="button" data-piece="orange" aria-label="Orange" aria-pressed="true"><img src="./assets/img/orange.webp" alt=""></button>
+          <!-- Appears after the user confirms an uploaded image; thumbnail is set by main.js -->
+          <button type="button" data-piece="custom" aria-label="Your image" aria-pressed="false" hidden><img id="customThumb" alt=""></button>
+          <!-- Opens the file picker, then goes to page 2 -->
+          <button type="button" id="upload" aria-label="Upload your own image">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="5"/><path d="M8 38l9-17 7 12 5-8 11 13"/><circle cx="32" cy="16" r="3"/></svg>
+          </button>
+        </div>
+
+        <!-- Number of pieces on the skewer (3 to 8) -->
+        <div class="count">
+          <label for="count">Pieces: <output id="countOut" for="count">4</output></label>
+          <input id="count" type="range" min="3" max="8" value="4">
+        </div>
+
+        <!-- Goes to page 3 -->
+        <button id="dip" class="primary" type="button">Dip!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 2: optional lasso crop ============ -->
+  <section id="screen-crop" class="screen" aria-labelledby="t2" hidden>
+    <div class="group">
+      <!-- Back to page 1 without changing anything -->
+      <button class="icon back" type="button" data-go="pick" aria-label="Back to choosing pieces">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M40 24H8M20 10L6 24l14 14"/></svg>
+      </button>
+      <h1 id="t2" class="heading" tabindex="-1">Draw to crop out image</h1>
+      <p class="note">Optional: skip drawing to use the whole image.</p>
+
+      <!-- The uploaded image; the user draws the lasso on top of it with mouse or finger -->
+      <div class="crop-wrap"><canvas id="cropCanvas" role="img" aria-label="Your image. Draw around the part to keep, using a mouse or finger."></canvas></div>
+
+      <div class="actions">
+        <!-- Pick a different image -->
+        <button id="swap" class="icon" type="button" aria-label="Choose a different image">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="5"/><path d="M8 38l9-17 7 12 5-8 11 13"/><circle cx="32" cy="16" r="3"/></svg>
+        </button>
+        <!-- Clear the lasso and draw again -->
+        <button id="undo" class="icon" type="button" aria-label="Start the lasso over">
+          <img src="./assets/img/undo.png" alt="" class="icon-img">
+        </button>
+        <!-- Accept: uses the lasso crop, or the whole image if nothing was drawn. (Each screen has one h1; only one screen is visible at a time.) -->
+        <button id="confirm" class="icon" type="button" aria-label="Use this image">
+          <img src="./assets/img/check.png" alt="" class="icon-img">
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 3: dip, eat, download ============ -->
+  <section id="screen-dip" class="screen" aria-labelledby="t3" hidden>
+    <div class="group dipwrap">
+      <h1 id="t3" class="sr-only" tabindex="-1">Dip your skewer</h1>
+
+      <!-- Back and download buttons -->
+      <div class="side">
+        <button class="icon" type="button" data-go="pick" aria-label="Back to choosing pieces">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M40 24H8M20 10L6 24l14 14"/></svg>
+        </button>
+        <!-- Disabled until the skewer has been dipped -->
+        <button id="download" class="icon" type="button" aria-label="Download skewer image" disabled>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v24M12 20l12 12 12-12M6 34v8h36v-8"/></svg>
+        </button>
+      </div>
+
+      <!-- Syrup colour. Changes the pot's syrup picture and the candy coat colour -->
+      <div class="tabs" role="group" aria-label="Syrup colour">
+        <button type="button" class="tab" data-syrup="clear" aria-pressed="false">Clear</button>
+        <button type="button" class="tab" data-syrup="hawthorn" aria-pressed="true">Hawthorn</button>
+        <button type="button" class="tab" data-syrup="golden" aria-pressed="false">Golden</button>
+      </div>
+
+      <!-- Instructions/feedback text. aria-live makes screen readers read changes aloud -->
+      <p id="hint" class="hint" aria-live="polite"></p>
+
+      <div id="stage" class="stage">
+        <!-- The pot: pot picture with the syrup picture laid over its opening -->
+        <div id="pot" class="pot">
+          <img class="potimg" src="./assets/img/pot.webp" alt="">
+          <img id="syrup" class="syrup" src="./assets/img/hawthorn_syrup.webp" alt="">
+        </div>
+        <!-- The skewer. A div (not a canvas) so it can be keyboard-focusable and carry a label.
+             Drag it into the pot; click it (or press Enter) to take a bite after dipping. -->
+        <div id="skewer" role="button" tabindex="0"><canvas id="skewerCanvas" width="440" height="960"></canvas></div>
+        <!-- Shown once every piece has been eaten -->
+        <button id="again" class="primary" type="button" hidden>Start over</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Pop-up message (e.g. "Image downloaded!"). role="status" so screen readers announce it -->
+<div id="toast" role="status" aria-live="polite"></div>
+<!-- Hidden file picker, triggered by the upload buttons -->
+<input id="file" type="file" accept="image/*" hidden>
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

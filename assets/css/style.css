@@ -1,0 +1,188 @@
+/* =====================================================================
+   Candied Images — style.css
+   Sections: 1 Theme colours · 2 Base · 3 Buttons & hover · 4 Page 1 · 5 Page 2
+             6 Page 3 · 7 Toast · 8 Background animation · 9 Small screens
+   ===================================================================== */
+
+/* ---------- 1. Theme colours ----------
+   Everything uses these variables, so dark mode only has to redefine them.
+   main.js sets data-theme="dark" or "light" on <html>. */
+:root {
+  --bg: #FFF9D8;          /* page background */
+  --ink: #4F7A2B;         /* main green: text, icons, filled buttons */
+  --on-ink: #FFF9D8;      /* text/icons drawn on top of --ink */
+  --title: #E04545;       /* red title */
+  --panel: #fff;          /* white card */
+  --focus: #E04545;       /* keyboard focus ring */
+  --hover: rgba(79, 122, 43, .16);   /* hover highlight behind buttons */
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #1d1a14; --ink: #A9D47A; --on-ink: #1d1a14; --title: #FF8A80;
+  --panel: #2a261c; --focus: #FF8A80; --hover: rgba(169, 212, 122, .2);
+  color-scheme: dark;     /* dark scrollbars and form controls */
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }         /* makes the hidden attribute always win */
+html { background: var(--bg); }
+body { margin: 0; min-height: 100dvh; color: var(--ink); font-family: "Concert One", system-ui, sans-serif; font-size: 20px; text-align: center; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }   /* keyboard focus ring (follows each element's own corner shape) */
+[tabindex="-1"]:focus { outline: none; }       /* headings/main get focus on page change; no ring needed */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* visible to screen readers only */
+.skip { position: absolute; left: 8px; top: -60px; background: var(--ink); color: var(--on-ink); padding: 8px 14px; border-radius: 8px; z-index: 10; }
+.skip:focus { top: 8px; }
+
+/* Inline SVG icons take the button's text colour */
+svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Each screen fills the window and centres its content both ways */
+.screen { position: relative; z-index: 1; min-height: 100dvh; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+/* A centred column used by pages 2 and 3 (back button is positioned inside it) */
+.group { position: relative; width: min(560px, 100%); display: flex; flex-direction: column; align-items: center; }
+
+/* ---------- 3. Buttons & hover ---------- */
+button { font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer; padding: 0;
+  transition: background-color .15s, transform .15s, filter .15s, color .15s; }
+button:disabled { opacity: .35; cursor: not-allowed; }
+button:active:not(:disabled) { transform: scale(.95); }
+.primary { background: var(--ink); color: var(--on-ink); border-radius: 999px; padding: 12px 56px; font-size: 30px; }
+.icon { width: 56px; height: 56px; padding: 6px; border-radius: 12px; }
+.icon-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* The undo and check PNGs are dark green; brighten them in dark mode so they stay visible */
+[data-theme="dark"] .icon-img { filter: brightness(1.6) saturate(.8); }
+
+/* Hover highlights — only on devices with a real mouse, so touch screens don't get "stuck" highlights */
+@media (hover: hover) {
+  .icon:hover:not(:disabled) { background: var(--hover); }
+  .primary:hover { filter: brightness(1.15); transform: translateY(-2px); }
+  .pieces button:hover:not([aria-pressed="true"]) { background: var(--hover); }
+  .pieces button[aria-pressed="true"]:hover { filter: brightness(1.15); }
+  .tab:hover:not([aria-pressed="true"]) { background: var(--hover); }
+  .tab[aria-pressed="true"]:hover { filter: brightness(1.15); }
+  .pill:hover { background: var(--ink); color: var(--on-ink); }
+}
+
+/* Dark/light toggle in the top-right corner */
+.pill { position: absolute; top: 12px; right: 12px; z-index: 5; padding: 6px 16px; border: 3px solid var(--ink); border-radius: 999px; font-size: 16px; }
+
+/* ---------- 4. Page 1: choose image ---------- */
+.title { font: 400 clamp(36px, 7vw, 64px)/1.1 "Cherry Bomb One", system-ui, sans-serif; color: var(--title); margin: 0 0 20px; }
+.pick-layout { display: grid; grid-template-columns: auto 380px; justify-content: center; gap: 48px; align-items: center; }
+.preview { display: grid; place-items: center; min-height: 340px; width: 220px; }
+#preview { height: min(52vh, 460px); width: auto; max-width: 100%; transform: rotate(12deg); }   /* slight tilt, like the mock-up */
+.panel { background: var(--panel); border: 4px solid var(--ink); border-radius: 48px; padding: 32px 28px; display: grid; gap: 36px; justify-items: center; }
+.pieces { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.pieces button { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; }
+.pieces button img { width: 42px; height: 42px; object-fit: contain; }
+.pieces button svg { width: 44px; height: 44px; }
+.pieces button[aria-pressed="true"] { background: var(--ink); }   /* selected fruit */
+.count { width: 100%; display: grid; gap: 8px; }
+.count label { font-size: 26px; }
+#count { width: 100%; accent-color: var(--ink); height: 28px; }
+
+/* ---------- 5. Page 2: lasso crop ---------- */
+.heading { font-size: clamp(24px, 4vw, 36px); margin: 0 0 4px; font-weight: 400; padding: 0 64px; }   /* side padding keeps it clear of the back arrow */
+.note { margin: 0 0 12px; font-size: 18px; }
+.crop-wrap { display: grid; place-items: center; margin: 12px 0 20px; }
+#cropCanvas { touch-action: none; cursor: crosshair; max-width: 100%; border-radius: 12px; background: var(--panel); }   /* touch-action: none lets fingers draw instead of scrolling */
+.actions { display: flex; gap: clamp(32px, 10vw, 88px); justify-content: center; align-items: center; }
+.group > .back { position: absolute; left: 0; top: 0; }
+
+/* ---------- 6. Page 3: dip, eat, download ---------- */
+.side { position: absolute; left: 0; top: 0; z-index: 3; display: flex; flex-direction: column; gap: 12px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.tab { font-size: 28px; padding: 6px 22px; border-radius: 999px; }
+.tab[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.hint { min-height: 1.4em; margin: 10px 0 0; font-size: 18px; }
+/* The play area: fixed height so the whole group can be centred in the window */
+.stage { position: relative; width: 100%; height: clamp(500px, 68vh, 640px); }
+.pot { position: absolute; bottom: 0; left: 50%; width: min(480px, 100%); transform: translateX(-50%); transition: filter .2s; }
+.pot.ready { filter: drop-shadow(0 0 14px var(--title)); }   /* glows when the skewer is over the syrup */
+.potimg { display: block; width: 100%; }
+.syrup { position: absolute; left: 11.6%; top: 1%; width: 76.7%; pointer-events: none; }   /* sits over the pot's opening */
+
+/* The skewer has two layers:
+   #skewer       moves around (dragging). Its position comes from --dx/--dy, set by main.js.
+   #skewerCanvas rotates. Tilted slightly at rest; lies on its side (.flat) while being dragged/dipped. */
+#skewer { position: absolute; top: 0; left: 50%; height: min(40vh, 380px); cursor: grab; touch-action: none; user-select: none;
+  transform: translate(-50%, 0) translate(var(--dx, 0px), var(--dy, 0px)); }
+#skewer.held { cursor: grabbing; }
+#skewer.glide { transition: transform .45s ease; }   /* smooth return/move; off while dragging so it follows the mouse exactly */
+#skewerCanvas { display: block; height: 100%; width: auto; pointer-events: none; transform: rotate(10deg); transition: transform .3s ease; }
+#skewer.flat #skewerCanvas { transform: rotate(90deg); }   /* on its side */
+#again { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); z-index: 2; }
+
+/* ---------- 7. Toast message ---------- */
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--ink); color: var(--on-ink); padding: 12px 24px; border-radius: 999px; font-size: 20px; transition: .25s; z-index: 20; max-width: 90vw; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 8. Background animation ----------
+   main.js fills #bg with columns of tanghulu pictures. The layer is oversized, tilted, and very faint.
+   Each column scrolls up by exactly half its height, and the content is doubled, so the loop has no seam. */
+#bg { position: fixed; inset: -40%; z-index: 0; display: flex; justify-content: center; gap: 70px; transform: rotate(-18deg); opacity: .1; pointer-events: none; overflow: hidden; }
+[data-theme="dark"] #bg { opacity: .07; }
+#bg .col { display: flex; flex-direction: column; flex: none; animation: drift linear infinite; will-change: transform; }
+#bg .col:nth-child(even) { margin-top: -150px; }   /* staggers every other column */
+#bg img { width: 84px; height: 250px; margin-bottom: 70px; flex: none; }
+@keyframes drift { to { transform: translateY(-50%); } }
+
+/* ---------- 9. Small screens & reduced motion ---------- */
+@media (max-width: 760px) {
+  .side { flex-direction: row; }                          /* buttons sit in a row above the syrup tabs */
+  .tabs { margin-top: 68px; gap: 4px; }                    /* may wrap on very narrow screens instead of overflowing */
+  .tab { font-size: 22px; padding: 6px 12px; }
+  .pill { font-size: 14px; padding: 4px 12px; }
+  .pick-layout { grid-template-columns: 1fr; gap: 16px; }
+  .preview { width: auto; }
+  #preview { height: min(40vh, 380px); }
+  .panel { padding: 24px 18px; }
+}
+/* ---------- 10. Large screens (desktop) ----------
+   Everything is scaled up roughly 1.4x for screens at least 1024px wide. Phones and tablets keep the
+   sizes above. Heights use vh so the layout still fits on short laptop screens (e.g. 1366x768). */
+@media (min-width: 1024px) {
+  .pill { font-size: 20px; padding: 8px 22px; top: 18px; right: 18px; }
+  .group { width: min(760px, 100%); }
+  .icon { width: 76px; height: 76px; padding: 9px; border-radius: 16px; }
+  .primary { font-size: 40px; padding: 16px 76px; }
+  #toast { font-size: 24px; padding: 14px 30px; }
+
+  /* Page 1 */
+  .title { font-size: clamp(56px, 9vh, 96px); margin-bottom: 24px; }
+  .pick-layout { grid-template-columns: auto 520px; gap: 80px; }
+  .preview { width: 300px; }
+  #preview { height: min(62vh, 640px); }
+  .panel { padding: 44px 40px; gap: 48px; border-radius: 64px; border-width: 5px; }
+  .pieces { gap: 6px; }
+  .pieces button { width: 96px; height: 96px; }
+  .pieces button img { width: 60px; height: 60px; }
+  .pieces button svg { width: 60px; height: 60px; }
+  .count label { font-size: 36px; }
+  /* Bigger custom slider (the browser's default one can't be enlarged) */
+  #count { -webkit-appearance: none; appearance: none; background: transparent; height: 40px; }
+  #count::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 40%, transparent); }
+  #count::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -11px; border-radius: 50%; background: var(--ink); border: 4px solid var(--panel); }
+  #count::-moz-range-track { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 40%, transparent); }
+  #count::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); border: 4px solid var(--panel); }
+
+  /* Page 2 */
+  .heading { font-size: clamp(34px, 4.2vh, 46px); padding: 0 96px; }
+  .note { font-size: 22px; margin-bottom: 16px; }
+  .actions { gap: 100px; }
+
+  /* Page 3 */
+  .side { gap: 16px; }
+  .tab { font-size: 36px; padding: 8px 30px; }
+  .hint { font-size: 22px; margin-top: 12px; }
+  .stage { height: clamp(530px, 74vh, 860px); }
+  .pot { width: min(600px, 70vh); }
+  #skewer { height: min(40vh, 460px); }
+}
+
+/* Respect "reduce motion" settings: turns off the background drift and all transitions */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
