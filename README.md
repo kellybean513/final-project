@@ -2,6 +2,7 @@
 Internet Studio I Final Project — Candied Images
 
 Title: Candied Images 
+
 Description: Make your own candied skewer! Upload an image (or use the ones provided), crop it, dip it, and eat it!
 
 
