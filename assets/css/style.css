@@ -131,6 +131,7 @@ button:active:not(:disabled) { transform: scale(.95); }
 
 /* ---------- 9. Small screens & reduced motion ---------- */
 @media (max-width: 760px) {
+  #screen-pick { padding-top: 72px; justify-content: safe center; }
   .side { flex-direction: row; }                          /* buttons sit in a row above the syrup tabs */
   .tabs { margin-top: 68px; gap: 4px; }                    /* may wrap on very narrow screens instead of overflowing */
   .tab { font-size: 22px; padding: 6px 12px; }
