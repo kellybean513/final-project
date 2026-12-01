@@ -8,11 +8,9 @@ Description: Make your own candied skewer! Upload an image (or use the ones prov
 
 Primary functions:
 
-Click/Drag - The main method of interaction on the website; click through options and buttons, click + drag to crop an uploaded image and dip the skewer
-
-Slider - Change how many pieces go on skewer
-
-Audio - eating sound effect plays when user "eats" (clicks) on skewer
+- Click/Drag - The main method of interaction on the website; click through options and buttons, click + drag to crop an uploaded image and dip the skewer
+- Slider - Change how many pieces go on skewer
+- Audio - eating sound effect plays when user "eats" (clicks) on skewer
 
 
 Tools Used:
